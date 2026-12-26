@@ -5,7 +5,7 @@
 [![Platform](https://img.shields.io/badge/Android-8.0%2B-3DDC84)](#)
 [![Xposed API](https://img.shields.io/badge/Xposed-API%20101%20%2B%20Legacy-1E56A0)](#)
 [![Root](https://img.shields.io/badge/Module%20Root-Not%20Required-10B981)](#)
-[![License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
+[![License](https://img.shields.io/badge/License-MITNC--1.0-E11D48)](LICENSE)
 
 **RegionFree** 是一款轻量、通用、完全不依赖自身 Root 权限的 LSPosed 模块，用于解决国内实体单/双卡手机（HyperOS / MIUI / ColorOS / OneUI / AOSP 等）以及开启「通信共享」产生虚拟双卡的安卓平板，在使用海外应用（TikTok、PineDrama、FreeReels、ChatGPT、Gemini、Grok、Netflix、YouTube、X、Telegram 等）时因 SIM 卡、运营商系统属性、基站或 VPN 检测触发的地区屏蔽、风控与断网问题。
 
@@ -81,4 +81,4 @@
 ## 作者与许可
 
 - **Author**: `shuli`
-- **License**: [MIT License](LICENSE)
+- **License**: [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`)
