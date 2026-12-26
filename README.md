@@ -1,0 +1,84 @@
+# RegionFree
+
+> 跨机型、跨 ROM 的通用地区与 SIM / 通信共享伪装模块（Modern Xposed API 101 · 无需模块 Root 权限）
+
+[![Platform](https://img.shields.io/badge/Android-8.0%2B-3DDC84)](#)
+[![Xposed API](https://img.shields.io/badge/Xposed-API%20101%20%2B%20Legacy-1E56A0)](#)
+[![Root](https://img.shields.io/badge/Module%20Root-Not%20Required-10B981)](#)
+[![License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
+
+**RegionFree** 是一款轻量、通用、完全不依赖自身 Root 权限的 LSPosed 模块，用于解决国内实体单/双卡手机（HyperOS / MIUI / ColorOS / OneUI / AOSP 等）以及开启「通信共享」产生虚拟双卡的安卓平板，在使用海外应用（TikTok、PineDrama、FreeReels、ChatGPT、Gemini、Grok、Netflix、YouTube、X、Telegram 等）时因 SIM 卡、运营商系统属性、基站或 VPN 检测触发的地区屏蔽、风控与断网问题。
+
+---
+
+## 核心特性
+
+- **Modern Xposed API 101 + Legacy 双引擎兼容**：
+  - 优先通过 **Modern Xposed API 101**（`io.github.libxposed:api` + `service`、`META-INF/xposed/*`）接入 **LSPosed 2.x**，消除旧版 Xposed API 废弃提示，原生支持 `RemotePreferences` 与 `requestScope`；
+  - 自动向下兼容 **Legacy API 82 / 93+**（LSPosed 1.9 / 1.10）。
+- **推荐海外应用作用域 · 一键勾选**：
+  - 内置 30 款常见海外应用推荐作用域清单（LSPosed 模块详情页自动置顶标注「推荐应用」），同时允许自由勾选任意其他应用；
+  - 模块内「应用」页自动扫描设备已安装的海外应用，支持**一键批量申请 LSPosed 作用域勾选**。
+- **跨机型 / 跨 ROM 通用拦截链路**：
+  - `TelephonyManager` 全重载（含单/双卡计数、卡槽状态、`CarrierId`）
+  - `SubscriptionManager` & `SubscriptionInfo`（统一覆写实体双卡与通信共享虚拟双卡）
+  - `SystemProperties`（清洗 `gsm.sim.*`、`gsm.operator.*`、`orig.alpha`、`persist.radio.multisim.config`、`persist.vendor.radio.virtualcomm`、`ro.boot.wificountrycode`、`ro.miui.region`、`ro.oplus.regionmark` 等）
+  - `CellIdentity*` / `ServiceState` / `getAllCellInfo`（屏蔽归属地基站泄漏）
+  - 通用 VPN 隐藏（`TRANSPORT_VPN`、`NET_CAPABILITY_NOT_VPN`、`TYPE_VPN`、`tun*`/`utun*`/`ppp*` 网卡过滤与 TTNet VPN 检测拦截）
+  - 进程内地区缓存清理器：切换地区或手动点击「清理地区缓存」后，目标应用下次冷启动、SDK 初始化前以自身进程权限自动清理被国内卡污染的旧地区缓存，全程无需为模块授予 Root 权限
+  - 可选系统时区 / 语言伪装、基础反检测与字节系 AppInfo 覆写
+- **双工作模式**：
+  - **海外单卡（推荐）**：将实体双卡或通信共享虚拟卡统一覆写为单张目标地区海外运营商卡（内置 50+ 全球主流国家/地区运营商预设）。
+  - **纯 Wi-Fi 无卡**：彻底隐藏卡槽与虚拟卡，向应用呈现无卡纯 Wi-Fi 设备状态。
+- **原生 Material 3 (Material You) 界面**：
+  - 基于 Jetpack Compose Material 3 构建，支持 Android 12+ 动态取色（Monet）、浅色/深色/跟随系统主题切换，自适应手机与平板宽屏；
+  - `ModalBottomSheet` + `LazyColumn` 分洲分组地区搜索选择器，高刷流畅滚动。
+
+---
+
+## 使用方法
+
+1. 安装 **RegionFree** APK（可在 [Releases](https://github.com/shuli6b/RegionFree/releases) 下载）。
+2. 打开 **LSPosed 管理器 → 模块 → RegionFree**，开启模块开关（无需为本模块授予 KernelSU / SukiSU / Magisk Root 权限）。
+3. 打开 **RegionFree**：
+   - 在 **应用** 页点击 **「一键勾选全部已装海外应用」**，允许 LSPosed 作用域授权（或在 LSPosed 中按需手动勾选任意应用）；
+   - 在 **概览** 页选择目标地区与伪装模式（修改即时同步）。
+4. 划掉或强行停止目标应用后重新打开即可生效；若应用此前已被国内卡污染缓存，可先在 **概览** 页点击 **「清理地区缓存」** 再重启目标应用。
+
+---
+
+## 为什么选择纯 LSPosed 模块（无需模块 Root）？
+
+| 方案 | 覆盖能力与副作用 |
+| --- | --- |
+| **仅 Root 改全局属性** | 无法拦截应用进程内的 `TelephonyManager` / `SubscriptionManager` / `NetworkCapabilities` / `CellInfo` 接口；强改全局 `gsm.*` 或停用通信共享还会影响国内短信验证码与通话。 |
+| **LSPosed + 额外授 Root** | 历史上多用于向目标应用私有目录写配置或删缓存，但在支持 `RemotePreferences` 与目标进程内前置清理后已不再必要，反而增大风控暴露面。 |
+| **纯 LSPosed 模块（本项目）** | 按作用域精准生效，不影响国内应用与通信共享本身；借助 Modern Xposed API `RemotePreferences` 与进程内启动前清缓存，单模块即可闭环完成全部能力。 |
+
+---
+
+## 实测兼容性
+
+已在以下真实设备与环境完成实测验证：
+
+- **ColorOS 16（Android 16 / SDK 36）平板** + KernelSU + Zygisk Next 1.5.3 + LSPosed 2.2.1（通信共享虚拟双卡环境：TikTok、PineDrama、FreeReels 等）
+- **HyperOS 3.0（Android 16 / SDK 36）手机** + SukiSU Ultra + Zygisk Next 1.5.3 + LSPosed 2.2.3（实体双卡 `46007/51566` + `ro.miui.region=CN` 环境：TikTok、ChatGPT 等）
+
+---
+
+## 从源码构建
+
+环境要求：JDK 17、Android SDK 34。
+
+```bash
+./gradlew assembleRelease
+```
+
+构建产物位于 `app/build/outputs/apk/release/`。
+
+---
+
+## 作者与许可
+
+- **Author**: `shuli`
+- **License**: [MIT License](LICENSE)

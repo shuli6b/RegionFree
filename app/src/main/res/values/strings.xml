@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">RegionFree</string>
+    <string name="module_description">通用地区与 SIM 伪装模块，支持单双卡与通信共享虚拟卡，内置常见海外应用推荐作用域。</string>
+</resources>

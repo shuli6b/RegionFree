@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 常见海外与受地区限制应用推荐作用域，便于在 LSPosed 中一键勾选，仍可自由勾选其他任意应用 -->
+    <string-array name="xposedscope">
+        <!-- 字节海外与短剧 -->
+        <item>com.ss.android.ugc.trill</item>
+        <item>com.zhiliaoapp.musically</item>
+        <item>com.zhiliaoapp.musically.go</item>
+        <item>com.ss.android.ttmd.video</item>
+        <item>com.freereels.app</item>
+        <item>com.lemon.lvoverseas</item>
+        <item>com.bd.nproject</item>
+        <item>com.tiktok.business</item>
+        <!-- AI 服务 -->
+        <item>com.openai.chatgpt</item>
+        <item>com.anthropic.claude</item>
+        <item>com.google.android.apps.bard</item>
+        <item>ai.x.grok</item>
+        <!-- 流媒体与影音 -->
+        <item>com.netflix.mediaclient</item>
+        <item>com.google.android.youtube</item>
+        <item>com.google.android.apps.youtube.music</item>
+        <item>com.disney.disneyplus</item>
+        <item>com.spotify.music</item>
+        <item>tv.twitch.android.app</item>
+        <item>com.hbo.hbonow</item>
+        <item>com.amazon.avod.thirdpartyclient</item>
+        <!-- 社交与通讯 -->
+        <item>com.twitter.android</item>
+        <item>com.facebook.katana</item>
+        <item>com.instagram.android</item>
+        <item>com.instagram.barcelona</item>
+        <item>com.reddit.frontpage</item>
+        <item>org.telegram.messenger</item>
+        <item>org.telegram.messenger.web</item>
+        <item>com.discord</item>
+        <!-- 其他常见海外应用 -->
+        <item>com.binance.dev</item>
+        <item>com.google.android.apps.subscriptions.red</item>
+    </string-array>
+</resources>
