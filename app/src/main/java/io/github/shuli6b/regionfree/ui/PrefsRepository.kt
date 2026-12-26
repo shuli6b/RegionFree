@@ -41,6 +41,9 @@ class PrefsState(context: Context) {
     private var legacyPrefs: SharedPreferences
     private var xposedService: XposedService? = null
 
+    val currentUserId: Int = android.os.Process.myUid() / 100000
+    val isCloneUser: Boolean = currentUserId != 0
+
     var isActivated by mutableStateOf(false)
         private set
     var supportsDirectScope by mutableStateOf(false)
@@ -358,17 +361,26 @@ class PrefsState(context: Context) {
 
         fun scanDetectedApps(context: Context): List<DetectedApp> {
             val pm = context.packageManager
-            val result = mutableListOf<DetectedApp>()
+            val currentUserId = android.os.Process.myUid() / 100000
+            val allMatches = mutableListOf<DetectedApp>()
+            val sameUserMatches = mutableListOf<DetectedApp>()
+
             for ((pkg, fallback) in KNOWN_OVERSEAS_APPS) {
                 try {
                     val info = pm.getApplicationInfo(pkg, 0)
                     val label = pm.getApplicationLabel(info).toString().takeIf { it.isNotBlank() } ?: fallback
                     val icon = drawableToImageBitmap(pm.getApplicationIcon(info))
-                    result += DetectedApp(pkg, label, icon)
+                    val item = DetectedApp(pkg, label, icon)
+                    allMatches += item
+                    val appUserId = info.uid / 100000
+                    val dirMatches = info.dataDir?.startsWith("/data/user/$currentUserId/") == true
+                    if (currentUserId == 0 || appUserId == currentUserId || dirMatches) {
+                        sameUserMatches += item
+                    }
                 } catch (_: Throwable) {
                 }
             }
-            return result
+            return if (currentUserId != 0 && sameUserMatches.isNotEmpty()) sameUserMatches else allMatches
         }
 
         private fun drawableToImageBitmap(drawable: Drawable): ImageBitmap? {

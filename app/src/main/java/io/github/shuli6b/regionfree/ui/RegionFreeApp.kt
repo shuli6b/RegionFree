@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.Info
@@ -113,6 +114,7 @@ fun RegionFreeApp(state: PrefsState) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showRegionSheet by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showCloneGuideDialog by remember { mutableStateOf(false) }
     var detectedApps by remember { mutableStateOf<List<DetectedApp>>(emptyList()) }
 
     LaunchedEffect(Unit) {
@@ -258,6 +260,7 @@ fun RegionFreeApp(state: PrefsState) {
                         onLaunch = { pkg, label -> launchApp(context, pkg, label, ::showTip) },
                         onAppInfo = { pkg -> openAppInfo(context, pkg) },
                         onOpenLSPosed = { openLSPosed(context, ::showTip) },
+                        onOpenCloneGuide = { showCloneGuideDialog = true },
                         onOpenRepo = { openUrl(context, REPO_URL) }
                     )
                 }
@@ -274,6 +277,34 @@ fun RegionFreeApp(state: PrefsState) {
                 showTip("已切换至 ${r.displayName}，重启目标应用生效")
             },
             onDismiss = { showRegionSheet = false }
+        )
+    }
+
+    if (showCloneGuideDialog) {
+        AlertDialog(
+            onDismissRequest = { showCloneGuideDialog = false },
+            title = { Text("应用分身配置说明") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "1. 系统应用分身与双开\nLSPosed 按用户空间隔离生效，仅在主空间勾选对分身无效。需先将本模块也双开或安装至分身空间，再切换到 LSPosed 对应分身标签页启用模块并勾选分身应用；主空间与分身可独立设置不同地区。",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "2. 分身网络代理\n常规 VPN 默认仅代理主空间流量，分身应用需同时在分身中开启代理，或使用支持多用户的透明代理模块。",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "3. 第三方沙盒多开\n若使用第三方多开软件，请在 LSPosed 中直接勾选该多开容器应用并重启。",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showCloneGuideDialog = false }) {
+                    Text("知道了")
+                }
+            }
         )
     }
 
@@ -355,8 +386,11 @@ private fun OverviewTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = when {
+                                !state.isActivated && state.isCloneUser -> "未激活 · 分身空间"
                                 !state.isActivated -> "未激活"
+                                active && state.isCloneUser -> "已激活 · 分身空间"
                                 active -> "已激活"
+                                state.isCloneUser -> "已暂停 · 分身空间"
                                 else -> "已暂停"
                             },
                             style = MaterialTheme.typography.titleMedium,
@@ -673,6 +707,7 @@ private fun AppsTab(
     onLaunch: (pkg: String, label: String) -> Unit,
     onAppInfo: (pkg: String) -> Unit,
     onOpenLSPosed: () -> Unit,
+    onOpenCloneGuide: () -> Unit,
     onOpenRepo: () -> Unit
 ) {
     val scopedSet = state.scopedPackages
@@ -760,6 +795,17 @@ private fun AppsTab(
                         )
                     }
                 }
+            }
+        }
+
+        item {
+            PreferenceGroup(title = "多开与分身") {
+                ActionPreferenceRow(
+                    icon = Icons.Rounded.ContentCopy,
+                    title = "应用分身配置说明",
+                    subtitle = if (state.isCloneUser) "当前位于分身空间，配置与主空间独立" else "系统双开、分身空间与第三方多开适配指南",
+                    onClick = onOpenCloneGuide
+                )
             }
         }
 

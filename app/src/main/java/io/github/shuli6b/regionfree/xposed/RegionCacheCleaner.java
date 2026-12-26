@@ -85,10 +85,14 @@ public final class RegionCacheCleaner {
             File f = new File(appDataDir);
             if (f.exists()) return f;
         }
-        File f1 = new File("/data/user/0/" + pkg);
+        int userId = android.os.Process.myUid() / 100000;
+        File f1 = new File("/data/user/" + userId + "/" + pkg);
         if (f1.exists()) return f1;
-        File f2 = new File("/data/data/" + pkg);
-        return f2.exists() ? f2 : null;
+        if (userId == 0) {
+            File f2 = new File("/data/data/" + pkg);
+            if (f2.exists()) return f2;
+        }
+        return null;
     }
 
     private static boolean deleteRecursively(File f) {

@@ -44,7 +44,9 @@ public final class RegionFreeCore {
         boolean spoofOn = ModuleConfig.getBool(prefs, ModuleConfig.KEY_SPOOF_ENABLED, true);
         int mode = ModuleConfig.getInt(prefs, ModuleConfig.KEY_SIM_SPOOF_MODE, ModuleConfig.SIM_MODE_SPOOF_CARRIER);
 
+        int userId = android.os.Process.myUid() / 100000;
         bridge.info("init api=" + (bridge.isModern() ? "101" : "legacy")
+                + " user=" + userId
                 + " proc=" + processName
                 + " prefs=" + (prefs != null)
                 + " spoof=" + spoofOn
