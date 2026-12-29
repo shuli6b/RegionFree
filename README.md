@@ -38,7 +38,9 @@
 
 ## 使用方法
 
-1. 安装 **RegionFree** APK（可在 [Releases](https://github.com/shuli6b/RegionFree/releases) 下载）。
+1. 安装 **RegionFree** APK（可在 [Releases](https://github.com/shuli6b/RegionFree/releases) 或 LSPosed 管理器内置「仓库」下载）：
+   - **LSPosed 2.0+（API 101+）**：下载标准版 `RegionFree-v*.apk`（蓝色 `API 101` 标识，无废弃警告，支持应用内一键勾选）；
+   - **LSPosed 1.8 / 1.9.2 / 1.9.2-it / 1.9.3 / 1.10.x（API ≤ 100）或 LSPatch**：下载兼容版 `RegionFree-v*-legacy.apk`（无需升级框架即可直接激活）。
 2. 打开 **LSPosed 管理器 → 模块 → RegionFree**，开启模块开关（无需为本模块授予 KernelSU / SukiSU / Magisk Root 权限）。
 3. 打开 **RegionFree**：
    - 在 **应用** 页点击 **「一键勾选全部已装海外应用」**，允许 LSPosed 作用域授权（或在 LSPosed 中按需手动勾选任意应用）；
@@ -83,10 +85,11 @@
 环境要求：JDK 17、Android SDK 34。
 
 ```bash
+# 同时构建 Modern (API 101) 与 Legacy (API 93) 双版本 Release APK
 ./gradlew assembleRelease
 ```
 
-构建产物位于 `app/build/outputs/apk/release/`。
+构建产物分别位于 `app/build/outputs/apk/modern/release/` 与 `app/build/outputs/apk/legacy/release/`。
 
 ---
 

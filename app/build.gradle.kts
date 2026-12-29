@@ -15,6 +15,16 @@ android {
         versionName = "2.0.1"
     }
 
+    flavorDimensions += "api"
+    productFlavors {
+        create("modern") {
+            dimension = "api"
+        }
+        create("legacy") {
+            dimension = "api"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
